@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1125">
+<title>The Ember Hotel | Ride simulator</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="simulator.css">
+<script defer src="simulation.js"></script>
+<script defer src="graphics/projection.js"></script>
+<script defer src="graphics/hotel.js"></script>
+<script defer src="operator-scene.js"></script>
+<script defer src="operator.js"></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true">
+  <defs>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2v10M6.6 5.6a9 9 0 1 0 10.8 0"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3.5 9a9 9 0 1 1 .6 7.2"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8Z"/><rect x="9" y="9" width="6" height="6" rx=".5" fill="currentColor"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1Zm0 0v14"/></symbol>
+    <symbol id="i-service" viewBox="0 0 24 24"><path d="M13 5a6 6 0 0 1 6-2l-4 4 2 2 4-4a6 6 0 0 1-7.5 7.6l-7.6 7.6a2.3 2.3 0 0 1-3.2-3.3l7.6-7.5A6 6 0 0 1 13 5Z"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 4v5h5M3.8 8.8A9 9 0 1 1 4 16m8-9v5l3 2"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.6 7.1 1-5.2 5.1 1.3 7.1-6.3-3.5-6.3 3.5L7 14.7 1.8 9.6l7.1-1Z"/></symbol>
+    <symbol id="i-guests" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3.4"/><path d="M2 20v-1a7 6 0 0 1 14 0v1M16 4a3.4 3.4 0 0 1 0 6.5m2 3c2 .6 4 2.8 4 5V20"/></symbol>
+    <symbol id="i-cycles" viewBox="0 0 24 24"><path d="M21 9a9.5 9.5 0 0 0-16-4L2.5 8M2.5 3v5h5M3 15a9.5 9.5 0 0 0 16 4l2.5-3m0 5v-5h-5"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 6h3l2-3h6l2 3h3q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V8q0-2 2-2Z"/><circle cx="12" cy="13" r="4.2"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5M8 20H3v-5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-entrance" viewBox="0 0 24 24"><path d="M3 21V10a9 9 0 0 1 18 0v11M7 21V10a5 5 0 0 1 10 0v11M2 21h6m8 0h6M12 5v11"/></symbol>
+    <symbol id="i-stations" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></symbol>
+    <symbol id="i-lift" viewBox="0 0 24 24"><path d="M3 21V7h18v14M8 21V11h8v10M12 11v10M1 21h22M7 4l2-2 2 2m2-2 2 2 2-2"/></symbol>
+    <symbol id="i-guide" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><path d="m16.5 7.5-2.4 6.6-6.6 2.4 2.4-6.6Z"/></symbol>
+  </defs>
+</svg>
+
+<div class="night" aria-hidden="true">
+  <svg id="skyline" viewBox="0 0 1600 900" preserveAspectRatio="none"></svg>
+</div>
+<main>
+  <header class="masthead">
+    <div class="identity">
+      <svg class="crest" viewBox="0 0 78 64" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <path d="M39 0l2 7 6 2-6 2-2 7-2-7-6-2 6-2Z" fill="currentColor" stroke="none"/>
+        <path d="M29 48V21l10-6 10 6v27m-15 4V24l5-3 5 3v28m-25-9V27l10-5m30 21V27l-10-5M24 46V30l5-2m25 18V30l-5-2M39 27v30"/>
+        <path d="M.5 31H14v10l25 16 25-16V31h13.5M4 36h6v8l29 18 29-18v-8h6"/>
+      </svg>
+      <div>
+        <h1>The Ember Hotel</h1>
+        <p>Ride simulator</p>
+      </div>
+    </div>
+    <dl class="totals" aria-label="Session totals">
+      <div><dt><svg class="icon"><use href="#i-star"/></svg>Score</dt><dd id="score">0</dd></div>
+      <div><dt><svg class="icon"><use href="#i-guests"/></svg>Riders</dt><dd id="riders">0</dd></div>
+      <div><dt><svg class="icon"><use href="#i-cycles"/></svg>Cycles</dt><dd id="cycles">0</dd></div>
+    </dl>
+    <button class="glass-button help" type="button" id="operator-help" data-open="handbook" aria-label="How to play">
+      <svg class="icon"><use href="#i-book"/></svg><span>How to play</span><span class="short-help">Help</span>
+    </button>
+    <p id="test-clock" hidden>Test clock 10×</p>
+  </header>
+  <nav class="mobile-nav glass" aria-label="Quick controls">
+    <a href="#plant-title">Scene</a>
+    <button type="button" data-open="stations">Stations</button>
+    <a href="#console-title">Controls</a>
+    <button id="mobile-stop" class="stop" type="button" data-action="stop" aria-label="Emergency stop"><svg class="icon"><use href="#i-stop"/></svg>Stop</button>
+  </nav>
+
+  <div class="desk">
+    <section class="plant" aria-labelledby="plant-title">
+      <h2 class="visually-hidden" id="plant-title">Hotel view</h2>
+      <div class="viewport">
+        <div class="scene" data-view="cutaway">
+          <canvas id="hotel" width="960" height="720" aria-hidden="true"></canvas>
+          <p id="scene-fallback" role="status" hidden>The hotel view is unavailable. You can still use Stations and the operator console.</p>
+        </div>
+        <div class="view-tools">
+          <div class="cameras">
+            <button type="button" id="camera" class="glass-button" value="cutaway" aria-expanded="false" aria-controls="camera-menu">
+              <svg class="icon"><use href="#i-camera"/></svg><span class="visually-hidden">Camera</span><span id="view-name">Cutaway</span>
+              <svg class="icon chevron"><use href="#i-chevron"/></svg>
+            </button>
+            <div id="camera-menu" class="glass" role="group" aria-label="Camera view" hidden>
+              <button type="button" data-view="cutaway" aria-pressed="true">Cutaway</button>
+              <button type="button" data-view="lifts" aria-pressed="false">Lifts</button>
+              <button type="button" data-view="libraries" aria-pressed="false">Libraries</button>
+              <button type="button" data-view="entrance" aria-pressed="false">Entrance</button>
+              <button type="button" data-view="hotel" aria-pressed="false">Hotel exterior</button>
+            </div>
+          </div>
+          <button type="button" class="glass-button expand" id="expand" aria-label="Expand hotel view" title="Expand hotel view" aria-pressed="false">
+            <svg class="icon"><use href="#i-full"/></svg>
+          </button>
+          <button type="button" id="focus-stop" class="stop" data-action="stop" aria-label="Emergency stop"><svg class="icon"><use href="#i-stop"/></svg>Stop</button>
+        </div>
+      </div>
+
+      <div class="routing glass" id="routing" role="group" aria-label="Guest queues">
+        <div class="queue-row">
+          <div class="pool"><svg class="icon"><use href="#i-entrance"/></svg><span>Entrance</span><strong id="entrance-count">12</strong></div>
+          <div class="pool"><b>G</b><span>Lower<span class="wide"> queue</span></span><strong id="queue-lower">0</strong></div>
+          <div class="pool"><b>F</b><span>Upper<span class="wide"> queue</span></span><strong id="queue-upper">0</strong></div>
+          <button type="button" data-open="stations" class="station-menu"><svg class="icon"><use href="#i-stations"/></svg>Stations</button>
+        </div>
+        <div class="tower-row" id="tower-readouts" hidden></div>
+      </div>
+    </section>
+
+    <section class="rail" aria-labelledby="console-title">
+      <div class="console glass">
+        <div class="console-head">
+          <h2 id="console-title">Operator console</h2>
+          <div class="mode-readout" id="mode-readout" role="status"><span class="lamp"></span><span id="mode-status">Power off</span></div>
+        </div>
+        <div class="system-controls">
+          <div class="button-row">
+            <button id="power" type="button" data-action="power" aria-keyshortcuts="P" class="key">
+              <svg class="icon"><use href="#i-power"/></svg><span id="power-label">Power on</span><kbd>P</kbd>
+            </button>
+            <button id="hold-reset" type="button" aria-keyshortcuts="R" class="key">
+              <svg class="icon"><use href="#i-reset"/></svg><span>Hold Reset</span><kbd>R</kbd>
+              <progress id="reset-gauge" value="0" max="900" aria-label="Reset progress"></progress>
+            </button>
+          </div>
+          <div class="button-row modes" role="group" aria-label="Operating mode">
+            <button id="normal" type="button" data-action="mode" data-value="normal" aria-keyshortcuts="N">Normal <kbd>N</kbd></button>
+            <button id="maintenance" type="button" data-action="mode" data-value="maintenance" aria-keyshortcuts="M">Maintenance <kbd>M</kbd></button>
+          </div>
+          <button id="stop" class="stop" type="button" data-action="stop" aria-keyshortcuts="S Escape">
+            <svg class="icon"><use href="#i-stop"/></svg>Emergency stop <kbd>S</kbd>
+          </button>
+        </div>
+
+        <div class="selection" id="station-controls">
+          <div class="station-header"><h3>Selected station</h3><span id="station-phase"></span></div>
+          <div class="selector">
+            <button type="button" data-action="step-selection" data-value="-1" aria-label="Previous station" aria-keyshortcuts="ArrowLeft"><svg class="icon"><use href="#i-left"/></svg></button>
+            <button type="button" class="selected" data-open="stations" aria-label="Choose a station" aria-describedby="station-name">
+              <svg class="icon"><use id="station-icon" href="#i-book"/></svg><strong id="station-name">Library 1</strong><svg class="icon chevron"><use href="#i-chevron"/></svg>
+            </button>
+            <button type="button" data-action="step-selection" data-value="1" aria-label="Next station" aria-keyshortcuts="ArrowRight"><svg class="icon"><use href="#i-right"/></svg></button>
+          </div>
+          <button type="button" class="key route-action" id="guide-setup" data-action="starter-setup" data-next="true" hidden>Enable the first route</button>
+          <button type="button" class="key route-action" id="guide-link" data-open="stations" data-next="true" hidden>Choose a station</button>
+          <div class="cycle" id="cycle" hidden>
+            <div><svg class="icon"><use href="#i-guests"/></svg><span id="group-count"></span></div>
+            <progress id="cycle-progress" max="1" value="0" aria-label="Cycle progress"></progress>
+          </div>
+          <div class="station-actions" id="station-actions" hidden>
+            <div class="button-row" id="guest-controls">
+              <button type="button" class="key" data-action="fill" aria-keyshortcuts="Space">Fill <kbd>Space</kbd></button>
+              <button type="button" class="key" data-action="cancel" aria-keyshortcuts="C">Cancel fill <kbd>C</kbd></button>
+            </div>
+            <div class="button-row" id="shaft-controls" hidden>
+              <button type="button" class="key" data-action="move" data-value="1" aria-keyshortcuts="ArrowUp">Shaft up <kbd>↑</kbd></button>
+              <button type="button" class="key" data-action="move" data-value="0" aria-keyshortcuts="ArrowDown">Shaft down <kbd>↓</kbd></button>
+            </div>
+            <button type="button" class="key" data-action="enter" aria-keyshortcuts="Enter"><span id="enter-label">Load</span><kbd>Return</kbd></button>
+          </div>
+          <p id="station-hint" class="hint"></p>
+        </div>
+        <div class="utility">
+          <button type="button" data-open="service-tools"><svg class="icon"><use href="#i-service"/></svg>Tower service</button>
+          <button type="button" data-open="history"><svg class="icon"><use href="#i-history"/></svg>Event log</button>
+        </div>
+      </div>
+
+      <details class="starter glass" id="first-ride" open>
+        <summary><svg class="icon"><use href="#i-guide"/></svg>First ride guide<svg class="icon chevron"><use href="#i-chevron"/></svg></summary>
+        <div class="starter-body">
+          <svg class="key-art" aria-hidden="true" viewBox="0 0 126 138" fill="none" stroke="currentColor">
+            <defs>
+              <linearGradient id="metal" x1="0" x2="1" y1="0" y2=".4">
+                <stop stop-color="#c38b50"/><stop offset=".27" stop-color="#fff6c7"/><stop offset=".7" stop-color="#ffc580"/><stop offset="1" stop-color="#b57940"/>
+              </linearGradient>
+            </defs>
+            <g stroke-width=".65" stroke-opacity=".36"><circle cx="71" cy="65" r="49"/><circle cx="71" cy="65" r="45"/><path d="M0 65h32m68 0h26M71 0v18m0 87v29"/></g>
+            <g transform="rotate(32 67 67)" stroke="url(#metal)" stroke-linejoin="round">
+              <path d="M64 59v62l3 5 4-5v-4h12v-8h-6v-5h6v-7H71V59" stroke-width="2" fill="#263051"/>
+              <path d="M67 67v51m4-20v16M62 66h11m-11 4h11" stroke-width="1.5"/>
+              <path d="M67 14 89 36 67 60 45 36Z" stroke-width="3" fill="#243050"/>
+              <path d="m67 21 15 15-15 17-15-17Z" stroke-width="1.3"/>
+              <path d="m67 28 3 6 5 2-5 2-3 7-3-7-5-2 5-2Z" fill="url(#metal)" stroke="none"/>
+              <path d="M64 59h7l3 4H61Z" stroke-width="1.5"/>
+            </g>
+            <path fill="currentColor" stroke="none" d="m32 22 1.5 6.5L40 30l-6.5 1.5L32 38l-1.5-6.5L24 30l6.5-1.5ZM99 83l1.5 5.5L106 90l-5.5 1.5L99 97l-1.5-5.5L92 90l5.5-1.5ZM20 76l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/>
+          </svg>
+          <div aria-live="polite">
+            <h3 id="guide-title">Light up the hotel</h3>
+            <p id="guide-copy">Choose Power on to start your first shift.</p>
+          </div>
+        </div>
+      </details>
+    </section>
+  </div>
+  <p id="last-event" role="status" class="notice" hidden></p>
+</main>
+
+<dialog id="stations" class="glass" aria-labelledby="stations-title">
+  <header><svg class="icon"><use href="#i-stations"/></svg><h2 id="stations-title">Stations</h2><button type="button" data-close aria-label="Close stations"><svg class="icon"><use href="#i-close"/></svg></button></header>
+  <div class="scroll">
+    <p id="stations-tip">Use the switches to enable stations. Choose a name to operate it.</p>
+    <div class="entrance-line">
+      <svg class="icon"><use href="#i-entrance"/></svg>Entrance <span id="entrance-wait"></span>
+      <button type="button" class="gate" data-toggle="entrance" id="entrance-gate" aria-label="Enable entrance"></button>
+    </div>
+    <div id="station-list"></div>
+  </div>
+</dialog>
+
+<dialog class="glass" id="service-tools" aria-labelledby="service-title">
+  <header><svg class="icon"><use href="#i-service"/></svg><h2 id="service-title">Tower service</h2><button type="button" data-close aria-label="Close tower service"><svg class="icon"><use href="#i-close"/></svg></button></header>
+  <div class="scroll">
+    <h3 id="service-name"></h3>
+    <p id="service-tip"></p>
+    <button type="button" data-open="stations">Choose station <svg class="icon"><use href="#i-right"/></svg></button>
+    <button type="button" class="key" data-action="mode" data-value="maintenance">Maintenance <kbd>M</kbd></button>
+    <button type="button" class="key" data-action="test-door" aria-keyshortcuts="T">Test door <kbd>T</kbd></button>
+    <button type="button" data-action="repair">Service tower</button>
+    <button type="button" data-action="fault" class="quiet">Simulate tower fault</button>
+  </div>
+</dialog>
+
+<dialog class="glass" id="history" aria-labelledby="history-title">
+  <header><svg class="icon"><use href="#i-history"/></svg><h2 id="history-title">Event log</h2><button type="button" data-close aria-label="Close event log"><svg class="icon"><use href="#i-close"/></svg></button></header>
+  <div class="scroll">
+    <div class="service-counts">Test runs <b id="tests">0</b> Faults <b id="faults">0</b></div>
+    <ol id="events" aria-label="Recent events"></ol>
+  </div>
+</dialog>
+
+<dialog class="glass" id="handbook" aria-labelledby="help-title">
+  <header><svg class="icon"><use href="#i-book"/></svg><h2 id="help-title">How to play</h2><button type="button" data-close aria-label="Close instructions"><svg class="icon"><use href="#i-close"/></svg></button></header>
+  <div class="scroll">
+    <p>Take guests through a library show and send them on a lift ride. Follow the first ride guide or open your own route.</p>
+    <ol class="steps">
+      <li><h3>Open the hotel</h3>Choose <strong>Power on</strong> <kbd>P</kbd>. Hold <strong>Reset</strong> <kbd>R</kbd> until the gauge fills, then choose <strong>Normal</strong> <kbd>N</kbd>.</li>
+      <li><h3>Pick a route</h3>Choose <strong>Enable the first route</strong> on the console, or open <strong>Stations</strong> and switch on the entrance, a library, a tower and a matching bay. Select a name or use <kbd>←</kbd> <kbd>→</kbd>.
+        <div class="routes">Library 1 → G → Lower bays<br>Library 2 → F → Upper bays</div>
+      </li>
+      <li><h3>Run the pre-show</h3>At the library, choose <strong>Fill</strong> <kbd>Space</kbd>. Wait or use <strong>Cancel fill</strong> <kbd>C</kbd> to keep a smaller group. Choose <strong>Load</strong> <kbd>Return</kbd>, then <strong>Start pre-show</strong> <kbd>Return</kbd>. Guests join the lift queue after about 95 seconds.</li>
+      <li><h3>Dispatch the lift</h3>Select a matching bay. Fill and load, then <strong>Check car</strong> <kbd>Return</kbd>. Use <strong>Shaft up</strong> <kbd>↑</kbd> or <strong>Shaft down</strong> <kbd>↓</kbd> to align an idle shaft. Choose <strong>Dispatch</strong> <kbd>Return</kbd>. Guests unload automatically after the 135-second ride.</li>
+    </ol>
+    <details><summary>Stops, faults and test runs <svg class="icon chevron"><use href="#i-chevron"/></svg></summary>
+      <p><strong>Emergency stop</strong> <kbd>S</kbd> pauses motion. With power on, hold Reset and choose a mode to resume. <kbd>Esc</kbd> closes an open menu or expanded view, otherwise it stops the ride.</p>
+      <p>Select a bay on the affected tower. In <strong>Tower service</strong> choose <strong>Maintenance</strong> <kbd>M</kbd> and <strong>Service tower</strong>, then return to Normal. You can simulate a fault here too.</p>
+      <p>In Maintenance choose <strong>Test door</strong> <kbd>T</kbd> at an empty enabled bay. Check and dispatch the test car as usual.</p>
+    </details>
+    <details><summary>Touch and keyboard <svg class="icon chevron"><use href="#i-chevron"/></svg></summary>
+      <p>Tap any named control or use the key beside it. Keep your finger on Hold Reset for about a second. Tab moves between controls, and Space or Return activates a keyboard-focused button. The camera menu changes the view without changing your station.</p>
+    </details>
+    <p class="fine-print">The Ember Hotel is an original simulation. Timings, scores and operating rules are estimates for play.</p>
+  </div>
+</dialog>
+<template id="dialog-footer">
+  <footer><span class="dialog-message" role="status"></span><button type="button" data-action="stop" class="stop" aria-label="Emergency stop"><svg class="icon"><use href="#i-stop"/></svg>Stop</button></footer>
+</template>
+</body>
+</html>
